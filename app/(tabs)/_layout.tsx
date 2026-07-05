@@ -2,7 +2,6 @@ import React from 'react';
 import { View } from 'react-native';
 import FontAwesome from '@expo/vector-icons/FontAwesome';
 import { Tabs } from 'expo-router';
-import { useColorScheme } from 'react-native';
 
 import Colors from '@/constants/Colors';
 import Badge from '@/components/ui/Badge';
@@ -13,24 +12,21 @@ function TabBarIcon(props: { name: React.ComponentProps<typeof FontAwesome>['nam
 }
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme() ?? 'light';
   const itemCount = useCartStore((s) => s.itemCount);
+  const colors = Colors.light;
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme].tint,
-        tabBarInactiveTintColor: Colors[colorScheme].tabIconDefault,
+        tabBarActiveTintColor: colors.tint,
+        tabBarInactiveTintColor: colors.tabIconDefault,
         tabBarStyle: {
-          backgroundColor: Colors[colorScheme].surface,
-          borderTopColor: Colors[colorScheme].border,
-          height: 60,
-          paddingBottom: 8,
-          paddingTop: 4,
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
-        headerStyle: { backgroundColor: Colors[colorScheme].surface },
-        headerTintColor: Colors[colorScheme].text,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.text,
       }}
     >
       <Tabs.Screen
@@ -44,7 +40,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="shop"
         options={{
-          title: 'Tienda',
+          title: 'Explorar',
           headerShown: false,
           tabBarIcon: ({ color }) => <TabBarIcon name="th-large" color={color} />,
         }}

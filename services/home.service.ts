@@ -61,6 +61,11 @@ export const homeService = {
     return response.data;
   },
 
+  async getBannerOfertaActivo() {
+    const response = await api.get('/banners-ofertas/activo');
+    return response.data;
+  },
+
   async getEmpresaInfo() {
     const response = await api.get('/empresa-info/publica');
     return response.data;

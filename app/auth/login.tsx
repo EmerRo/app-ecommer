@@ -8,6 +8,7 @@ import {
   Platform,
   TouchableOpacity,
   Alert,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FontAwesome } from '@expo/vector-icons';
@@ -40,10 +41,15 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       await login(email.trim(), password);
-      router.replace('/(tabs)/');
+      router.replace('/');
     } catch (error: any) {
-      const message = error.response?.data?.message || 'Credenciales incorrectas';
-      Alert.alert('Error', message);
+      const data = error.response?.data;
+      if (data?.requires_verification) {
+        Alert.alert('Verificar email', 'Debes verificar tu correo electronico antes de iniciar sesion. Revisa tu bandeja de entrada.');
+      } else {
+        const message = data?.message || 'Credenciales incorrectas';
+        Alert.alert('Error', message);
+      }
     } finally {
       setLoading(false);
     }
@@ -59,10 +65,11 @@ export default function LoginScreen() {
           </TouchableOpacity>
 
           <View style={styles.logoSection}>
-            <View style={styles.logoCircle}>
-              <FontAwesome name="shopping-bag" size={36} color="#FFF" />
-            </View>
-            <Text style={[styles.title, { color: theme.text }]}>Bienvenido</Text>
+            <Image
+              source={require('@/assets/images/logo.png')}
+              style={styles.loginLogo}
+              resizeMode="contain"
+            />
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
               Inicia sesion en tu cuenta
             </Text>
@@ -124,16 +131,7 @@ const styles = StyleSheet.create({
   content: { padding: 24, flexGrow: 1 },
   backBtn: { marginBottom: 20 },
   logoSection: { alignItems: 'center', marginBottom: 36 },
-  logoCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  title: { fontSize: 28, fontWeight: '800' },
+  loginLogo: { width: 180, height: 60, marginBottom: 16 },
   subtitle: { fontSize: 15, marginTop: 4 },
   form: { marginBottom: 20 },
   forgotBtn: { alignSelf: 'flex-end', marginBottom: 20, marginTop: -8 },

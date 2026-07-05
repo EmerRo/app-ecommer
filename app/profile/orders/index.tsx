@@ -55,7 +55,7 @@ export default function OrdersScreen() {
             return (
               <TouchableOpacity
                 style={[styles.orderCard, { backgroundColor: theme.surface }]}
-                onPress={() => router.push(`/profile/orders/${item.id}`)}
+                onPress={() => router.push(`/profile/orders/${item.id}` as any)}
               >
                 <View style={styles.orderHeader}>
                   <Text style={[styles.orderCode, { color: theme.text }]}>#{item.codigo}</Text>

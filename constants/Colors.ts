@@ -1,10 +1,11 @@
-const primary = '#6C5CE7';
-const primaryDark = '#5A4BD1';
-const secondary = '#00CEC9';
-const accent = '#FD79A8';
-const warning = '#FDCB6E';
-const danger = '#FF7675';
-const success = '#00B894';
+// Colores basados en el frontend web (magus-ecommerce)
+const primary = '#1C7DA0';    // main-600: azul petroleo/teal
+const primaryDark = '#186D8C'; // main-700
+const secondary = '#2448C5';   // main-two-600: azul fuerte
+const accent = '#FF9A21';      // danger-20: naranja (botones destacados)
+const warning = '#FF9F29';     // warning-600: naranja
+const danger = '#DC2626';      // danger-600: rojo
+const success = '#2ABC79';     // success-600: verde
 
 export default {
   primary,
@@ -15,14 +16,14 @@ export default {
   danger,
   success,
   light: {
-    text: '#2D3436',
-    textSecondary: '#636E72',
-    textMuted: '#B2BEC3',
-    background: '#F8F9FA',
+    text: '#121535',
+    textSecondary: '#666666',
+    textMuted: '#999999',
+    background: '#F5F6FA',
     surface: '#FFFFFF',
-    border: '#E9ECEF',
+    border: '#E5E7EB',
     tint: primary,
-    tabIconDefault: '#B2BEC3',
+    tabIconDefault: '#999999',
     tabIconSelected: primary,
   },
   dark: {

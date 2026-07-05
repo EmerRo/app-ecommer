@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   FlatList,
+  ScrollView,
   StyleSheet,
   ActivityIndicator,
   Text,
@@ -21,14 +22,24 @@ import SearchBar from '@/components/ui/SearchBar';
 export default function ShopScreen() {
   const theme = useTheme();
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<number | undefined>();
   const [page, setPage] = useState(1);
+
+  // Debounce: busca 500ms despues de que el usuario deja de escribir
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const params: ProductosParams = {
     page,
     per_page: 20,
     categoria_id: selectedCategory,
-    buscar: search || undefined,
+    buscar: debouncedSearch || undefined,
   };
 
   const products = useQuery({
@@ -41,13 +52,57 @@ export default function ShopScreen() {
     queryFn: productsService.getCategorias,
   });
 
-  const productList = products.data?.data || products.data || [];
+  const rawProducts = products.data;
+  const productList = Array.isArray(rawProducts)
+    ? rawProducts
+    : Array.isArray(rawProducts?.productos)
+    ? rawProducts.productos
+    : Array.isArray(rawProducts?.data)
+    ? rawProducts.data
+    : [];
+
+  const categoryList = Array.isArray(categories.data)
+    ? categories.data
+    : Array.isArray(categories.data?.data)
+    ? categories.data.data
+    : [];
+
+  const ListHeader = () => (
+    <View>
+      {/* Filtro categorias */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterList}>
+        {[{ id: 0, nombre: 'Todos' }, ...categoryList].map((item: any) => {
+          const isSelected = selectedCategory === (item.id === 0 ? undefined : item.id);
+          return (
+            <TouchableOpacity
+              key={`cat-${item.id}`}
+              style={[
+                styles.filterChip,
+                {
+                  backgroundColor: isSelected ? Colors.primary : theme.surface,
+                  borderColor: isSelected ? Colors.primary : theme.border,
+                },
+              ]}
+              onPress={() => { setSelectedCategory(item.id === 0 ? undefined : item.id); setPage(1); }}
+            >
+              <Text
+                numberOfLines={1}
+                style={[styles.filterText, { color: isSelected ? '#FFF' : theme.text }]}
+              >
+                {item.nombre}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      {/* Header */}
+      {/* Header fijo */}
       <View style={[styles.header, { backgroundColor: theme.surface }]}>
-        <Text style={[styles.title, { color: theme.text }]}>Tienda</Text>
+        <Text style={[styles.title, { color: theme.text }]}>Explorar</Text>
       </View>
 
       <SearchBar
@@ -56,52 +111,27 @@ export default function ShopScreen() {
         onSubmit={() => products.refetch()}
       />
 
-      {/* Filtro categorias */}
-      <FlatList
-        data={[{ id: undefined, nombre: 'Todos' }, ...(categories.data || [])]}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.filterList}
-        keyExtractor={(item: any) => String(item.id ?? 'all')}
-        renderItem={({ item }: { item: any }) => (
-          <TouchableOpacity
-            style={[
-              styles.filterChip,
-              {
-                backgroundColor: selectedCategory === item.id
-                  ? Colors.primary
-                  : theme.surface,
-                borderColor: selectedCategory === item.id ? Colors.primary : theme.border,
-              },
-            ]}
-            onPress={() => { setSelectedCategory(item.id); setPage(1); }}
-          >
-            <Text
-              style={[
-                styles.filterText,
-                { color: selectedCategory === item.id ? '#FFF' : theme.text },
-              ]}
-            >
-              {item.nombre}
-            </Text>
-          </TouchableOpacity>
-        )}
-      />
-
-      {/* Productos */}
+      {/* Productos con header integrado */}
       {products.isLoading ? (
-        <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
+        <View style={styles.loaderContainer}>
+          <ListHeader />
+          <ActivityIndicator size="large" color={Colors.primary} style={styles.loader} />
+        </View>
       ) : productList.length === 0 ? (
-        <View style={styles.empty}>
-          <FontAwesome name="search" size={48} color={theme.textMuted} />
-          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-            No se encontraron productos
-          </Text>
+        <View style={{ flex: 1 }}>
+          <ListHeader />
+          <View style={styles.empty}>
+            <FontAwesome name="search" size={48} color={theme.textMuted} />
+            <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+              No se encontraron productos
+            </Text>
+          </View>
         </View>
       ) : (
         <FlatList
           data={productList}
           numColumns={2}
+          ListHeaderComponent={ListHeader}
           columnWrapperStyle={styles.row}
           contentContainerStyle={styles.productList}
           keyExtractor={(item: any) => String(item.id)}
@@ -114,7 +144,10 @@ export default function ShopScreen() {
             />
           }
           onEndReached={() => {
-            if (products.data?.last_page > page) setPage((p) => p + 1);
+            const pagination = rawProducts?.pagination;
+            if (pagination && pagination.current_page < pagination.last_page) {
+              setPage((p) => p + 1);
+            }
           }}
           onEndReachedThreshold={0.3}
         />
@@ -129,14 +162,15 @@ const styles = StyleSheet.create({
   title: { fontSize: 22, fontWeight: '800' },
   filterList: { paddingHorizontal: 12, paddingVertical: 8, gap: 8 },
   filterChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
   },
-  filterText: { fontSize: 13, fontWeight: '600' },
-  productList: { paddingHorizontal: 16, paddingTop: 8 },
+  filterText: { fontSize: 12, fontWeight: '600' },
+  productList: { paddingHorizontal: 16 },
   row: { justifyContent: 'space-between' },
+  loaderContainer: { flex: 1 },
   loader: { flex: 1, justifyContent: 'center' },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
   emptyText: { fontSize: 15 },

@@ -46,7 +46,17 @@ export interface ProductosParams {
 
 export const productsService = {
   async getProductosPublicos(params?: ProductosParams) {
-    const response = await api.get('/productos-publicos', { params });
+    // Backend uses 'categoria' instead of 'categoria_id', 'brand' instead of 'marca_id', 'search' instead of 'buscar'
+    const apiParams: any = {};
+    if (params?.page) apiParams.page = params.page;
+    if (params?.per_page) apiParams.per_page = params.per_page;
+    if (params?.categoria_id) apiParams.categoria = params.categoria_id;
+    if (params?.marca_id) apiParams.brand = params.marca_id;
+    if (params?.precio_min) apiParams.minPrice = params.precio_min;
+    if (params?.precio_max) apiParams.maxPrice = params.precio_max;
+    if (params?.buscar) apiParams.search = params.buscar;
+    if (params?.orden) apiParams.sortBy = params.orden;
+    const response = await api.get('/productos-publicos', { params: apiParams });
     return response.data;
   },
 

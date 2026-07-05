@@ -1,9 +1,7 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_BASE_URL = __DEV__
-  ? 'http://192.168.1.100:8000/api' // Cambia a la IP de tu PC en desarrollo
-  : 'https://tu-dominio.com/api';
+const API_BASE_URL = 'https://www.magus-ecommerce.com/ecommerce-back/public/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,

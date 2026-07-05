@@ -11,6 +11,7 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { FontAwesome } from '@expo/vector-icons';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/useThemeColor';
 import Colors from '@/constants/Colors';
@@ -70,7 +71,7 @@ export default function CheckoutScreen() {
       });
       await clearCart();
       Alert.alert('Pedido creado', 'Tu pedido ha sido registrado exitosamente', [
-        { text: 'Ver pedidos', onPress: () => router.replace('/profile/orders/') },
+        { text: 'Ver pedidos', onPress: () => router.replace('/profile/orders') },
       ]);
     } catch (error: any) {
       Alert.alert('Error', error.response?.data?.message || 'No se pudo crear el pedido');
@@ -91,7 +92,7 @@ export default function CheckoutScreen() {
         {addresses.isLoading ? (
           <ActivityIndicator color={Colors.primary} />
         ) : addressList.length === 0 ? (
-          <TouchableOpacity onPress={() => router.push('/profile/addresses/')}>
+          <TouchableOpacity onPress={() => router.push('/profile/addresses')}>
             <Text style={styles.addLink}>+ Agregar direccion</Text>
           </TouchableOpacity>
         ) : (
@@ -235,7 +236,7 @@ export default function CheckoutScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { padding: 16, gap: 12, paddingBottom: 40 },
+  content: { padding: 16, gap: 12, paddingBottom: 60 },
   section: { borderRadius: 14, padding: 16 },
   sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12 },
   addLink: { color: Colors.primary, fontWeight: '600', fontSize: 14 },

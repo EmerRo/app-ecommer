@@ -12,21 +12,23 @@ import ProductCard from '@/components/ui/ProductCard';
 import SearchBar from '@/components/ui/SearchBar';
 
 export default function SearchScreen() {
-  const params = useLocalSearchParams<{ q?: string; categoria_id?: string; nombre?: string; orden?: string }>();
+  const params = useLocalSearchParams<{ q?: string; categoria_id?: string; marca_id?: string; nombre?: string; orden?: string }>();
   const theme = useTheme();
   const [search, setSearch] = useState(params.q || '');
 
   const { data, isLoading, refetch } = useQuery({
-    queryKey: ['search', search, params.categoria_id, params.orden],
+    queryKey: ['search', search, params.categoria_id, params.marca_id, params.orden],
     queryFn: () =>
       productsService.getProductosPublicos({
         buscar: search || undefined,
         categoria_id: params.categoria_id ? Number(params.categoria_id) : undefined,
+        marca_id: params.marca_id ? Number(params.marca_id) : undefined,
         orden: params.orden,
       }),
   });
 
-  const products = data?.data || data || [];
+  const raw = data?.data || data;
+  const products = Array.isArray(raw) ? raw : (raw?.productos || []);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
